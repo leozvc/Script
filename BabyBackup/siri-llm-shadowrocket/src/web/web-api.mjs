@@ -536,7 +536,7 @@ export function createWebApi(deps) {
 		if (kind === "shortcut" && !auth.checkShortcut(headerOf(headers, "x-shortcut-token"))) return fail(401, "AUTH_REQUIRED", "快捷指令令牌无效");
 		if (kind === "unlock" && !auth.checkUnlock(headerOf(headers, "x-siri-unlock"))) return fail(401, "AUTH_EXPIRED", "解锁已过期");
 		if (kind === "session" && !auth.checkSession(headerOf(headers, "x-siri-token"))) return fail(401, "AUTH_EXPIRED", "会话已过期");
-		const handler = Object.hasOwn(ACTIONS, action) ? ACTIONS[action] : undefined;
+		const handler = Object.prototype.hasOwnProperty.call(ACTIONS, action) ? ACTIONS[action] : undefined;
 		if (!handler) return fail(404, "NOT_FOUND", "无此操作");
 		let body = {};
 		const raw = request?.body;

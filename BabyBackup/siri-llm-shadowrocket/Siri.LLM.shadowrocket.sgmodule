@@ -1,17 +1,18 @@
 #!name=Siri 大模型 (Shadowrocket)
 #!desc=专为 Shadowrocket 优化的 Siri / Apple Intelligence 多厂商自定义 LLM 代理。支持对话、追问、写作工具、视觉智能与轻量生图，通过 Web 控制台无缝切换厂商与模型（入口：iOS 设置 > 千问 > 反馈与申诉）。安装前请禁用原版 Siri 大模型模块。
 #!author=siri-llm-shadowrocket
+#!system=ios
 #!category=AI
 #!version=2.0.0
-#!date=2026-12-16 12:09:32
+#!date=2026-12-16 12:16:58
 #!icon=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/docs/icon.png
 
 [Script]
-SiriLLM.request = type=http-request, pattern=^https:\/\/prod-yabuli\.qianwen\.com\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$, requires-body=1, max-size=2097152, timeout=90, script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.request.js
-SiriLLM.account = type=http-request, pattern=^https:\/\/oauth2-open\.qianwen\.com\/gateway\/oauth2\/me(?:\?.*)?$, timeout=15, script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.account.js
-SiriLLM.image = type=http-request, pattern=^https:\/\/yabuli-sh-prod\.oss-cn-shanghai\.aliyuncs\.com\/yabuli\/image-generation\/prod\/final\/siri-llm\/[0-9a-f]+\.(?:png|jpg|webp)(?:\?.*)?$, binary-body-mode=1, timeout=20, script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.image.js
-SiriLLM.page = type=http-request, pattern=^https:\/\/oauth2-open\.qianwen\.com(?:\/gateway\/oauth\/banned|\/siri-llm\/(?:manifest\.json)?)(?:\?.*)?$, timeout=15, script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.page.js
-SiriLLM.web = type=http-request, pattern=^https:\/\/oauth2-open\.qianwen\.com\/siri-llm\/api\/.*$, requires-body=1, max-size=262144, timeout=60, script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.web.js
+SiriLLM.request = type=http-request,pattern=^https:\/\/prod-yabuli\.qianwen\.com\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$,requires-body=1,max-size=2097152,timeout=90,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.request.js
+SiriLLM.account = type=http-request,pattern=^https:\/\/oauth2-open\.qianwen\.com\/gateway\/oauth2\/me(?:\?.*)?$,timeout=15,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.account.js
+SiriLLM.image = type=http-request,pattern=^https:\/\/yabuli-sh-prod\.oss-cn-shanghai\.aliyuncs\.com\/yabuli\/image-generation\/prod\/final\/siri-llm\/[0-9a-f]+\.(?:png|jpg|webp)(?:\?.*)?$,binary-body-mode=1,timeout=20,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.image.js
+SiriLLM.page = type=http-request,pattern=^https:\/\/oauth2-open\.qianwen\.com(?:\/gateway\/oauth\/banned|\/siri-llm\/(?:manifest\.json)?)(?:\?.*)?$,timeout=15,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.page.js
+SiriLLM.web = type=http-request,pattern=^https:\/\/oauth2-open\.qianwen\.com\/siri-llm\/api\/.*$,requires-body=1,max-size=262144,timeout=60,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.web.js
 
 [MITM]
 hostname = %APPEND% prod-yabuli.qianwen.com, oauth2-open.qianwen.com, yabuli-sh-prod.oss-cn-shanghai.aliyuncs.com

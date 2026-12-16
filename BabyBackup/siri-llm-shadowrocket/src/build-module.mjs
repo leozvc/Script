@@ -59,13 +59,14 @@ export function renderShadowrocket({ version, date, scriptBase = "", cacheBust =
 			`timeout=${hook.timeout}`,
 			`script-path=${at(hook.name)}`,
 		];
-		return `SiriLLM.${hook.name} = ${parts.join(", ")}`;
+		return `SiriLLM.${hook.name} = ${parts.join(",")}`;
 	});
 
 	return [
 		`#!name=${NAME}`,
 		`#!desc=${DESC}`,
 		`#!author=${AUTHOR}`,
+		"#!system=ios",
 		"#!category=AI",
 		`#!version=${version}`,
 		`#!date=${date}`,

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"siri-llm-rocket/gateway/internal/config"
-	"siri-llm-rocket/gateway/internal/provider"
+	"siri-llm-shadowrocket/gateway/internal/config"
+	"siri-llm-shadowrocket/gateway/internal/provider"
 )
 
 func newTestServer(t *testing.T, cfg *config.Config, logBuf *bytes.Buffer) *httptest.Server {

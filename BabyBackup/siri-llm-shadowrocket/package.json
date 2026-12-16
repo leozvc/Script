@@ -1,5 +1,5 @@
 {
-	"name": "siri-llm-rocket",
+	"name": "siri-llm-shadowrocket",
 	"version": "2.0.0",
 	"private": true,
 	"description": "Shadowrocket 专属：把 Siri / Apple Intelligence 的问答、写作工具、视觉智能与画图接到你自己的多厂商大模型",

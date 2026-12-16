@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"siri-llm-rocket/gateway/internal/config"
+	"siri-llm-shadowrocket/gateway/internal/config"
 )
 
 func TestRedactorMasksSecretsAndPatterns(t *testing.T) {

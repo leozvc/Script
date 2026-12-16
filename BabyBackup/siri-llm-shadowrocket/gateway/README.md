@@ -1,6 +1,6 @@
 # siri-gateway（Mode B1 可选 Go 网关）
 
-`siri-gateway` 是 `siri-llm-rocket`（Shadowrocket 版 Siri 大模型代理）的可选增强网关（Mode B1：**网关即 OpenAI 兼容 Provider**）。
+`siri-gateway` 是 `siri-llm-shadowrocket`（Shadowrocket 版 Siri 大模型代理）的可选增强网关（Mode B1：**网关即 OpenAI 兼容 Provider**）。
 
 零外部依赖（纯 Go 标准库），单二进制部署到 Mac 或家庭 NAS（如 `192.168.31.9:18765`），把本地模型（Ollama / LM Studio）和多家云端模型（OpenAI 兼容、Anthropic Messages、Google Gemini）统一聚合为标准 OpenAI `/v1/chat/completions` 接口，自带 Bearer 鉴权、连接池复用、请求/响应体积限制、自动故障转移、熔断器与全链路密钥脱敏。
 
@@ -24,7 +24,7 @@
 ## 快速开始（Mac 本地运行）
 
 ```bash
-cd ~/data/siri-llm-rocket/gateway
+cd ~/data/siri-llm-shadowrocket/gateway
 
 # 1. 复制示例配置，按需删减不需要的上游
 cp config.example.json config.json
@@ -76,7 +76,7 @@ curl -s http://127.0.0.1:18765/v1/chat/completions \
 ## 交叉编译（部署到 Linux NAS）
 
 ```bash
-cd ~/data/siri-llm-rocket/gateway
+cd ~/data/siri-llm-shadowrocket/gateway
 
 # Linux x86_64（常见群晖 / 飞牛 / 懒猫微服 / x86 NAS）
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
@@ -189,7 +189,7 @@ services:
 ## 测试与构建
 
 ```bash
-cd ~/data/siri-llm-rocket/gateway
+cd ~/data/siri-llm-shadowrocket/gateway
 go test -v -race ./...
 go vet ./...
 go build ./cmd/siri-gateway

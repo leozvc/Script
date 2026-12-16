@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"siri-llm-rocket/gateway/internal/config"
+	"siri-llm-shadowrocket/gateway/internal/config"
 )
 
 // OpenAI forwards to any OpenAI-compatible endpoint (OpenAI, DeepSeek,

@@ -11,7 +11,7 @@ import { DOMAINS, LIMITS, PATTERNS } from "./core/constants.mjs";
 
 const NAME = "Siri 大模型 (Shadowrocket)";
 const DESC = "专为 Shadowrocket 优化的 Siri / Apple Intelligence 多厂商自定义 LLM 代理。支持对话、追问、写作工具、视觉智能与轻量生图，通过 Web 控制台无缝切换厂商与模型（入口：iOS 设置 > 千问 > 反馈与申诉）。安装前请禁用原版 Siri 大模型模块。";
-const AUTHOR = "siri-llm-rocket";
+const AUTHOR = "siri-llm-shadowrocket";
 const HOSTS = [DOMAINS.SIRI_HOST, DOMAINS.OAUTH_HOST, DOMAINS.IMAGE_HOST];
 
 /** 五个脚本入口定义 */

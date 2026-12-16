@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"siri-llm-rocket/gateway/internal/config"
+	"siri-llm-shadowrocket/gateway/internal/config"
 )
 
 // Target is one concrete (provider, model) hop.

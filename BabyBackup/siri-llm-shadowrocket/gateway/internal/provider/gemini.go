@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"siri-llm-rocket/gateway/internal/config"
+	"siri-llm-shadowrocket/gateway/internal/config"
 )
 
 // Gemini adapts the Gemini generateContent API.

@@ -11,7 +11,7 @@ import { renderShadowrocket } from "./src/build-module.mjs";
  * 3. 执行体积门禁、纯 ASCII 检查、ES2023+ API 静态扫描（任一项失败退出码非 0）。
  *
  * 环境变量：
- * - SCRIPT_BASE：脚本托管 URL 前缀，如 https://example.com/siri-llm-rocket/dist
+ * - SCRIPT_BASE：脚本托管 URL 前缀，如 https://example.com/siri-llm-shadowrocket/dist
  * - CACHE_BUST：可选，附在 script-path 后的 ?v=...（局域网热调试破除缓存用）
  */
 

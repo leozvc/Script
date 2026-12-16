@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"siri-llm-rocket/gateway/internal/config"
+	"siri-llm-shadowrocket/gateway/internal/config"
 )
 
 // Anthropic adapts the Anthropic Messages API.

@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"siri-llm-rocket/gateway/internal/config"
-	"siri-llm-rocket/gateway/internal/provider"
+	"siri-llm-shadowrocket/gateway/internal/config"
+	"siri-llm-shadowrocket/gateway/internal/provider"
 )
 
 // Server wraps the HTTP handler and dependencies.

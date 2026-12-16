@@ -4,15 +4,15 @@
 #!system=ios
 #!category=AI
 #!version=2.0.0
-#!date=2026-12-16 12:23:49
+#!date=2026-12-16 13:13:21
 #!icon=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/docs/icon.png
 
 [Script]
-SiriLLM.request = type=http-request,pattern=^https:\/\/prod-yabuli\.qianwen\.com\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.request.js,requires-body=true,max-size=2097152,timeout=90
-SiriLLM.account = type=http-request,pattern=^https:\/\/oauth2-open\.qianwen\.com\/gateway\/oauth2\/me(?:\?.*)?$,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.account.js,timeout=15
-SiriLLM.image = type=http-request,pattern=^https:\/\/yabuli-sh-prod\.oss-cn-shanghai\.aliyuncs\.com\/yabuli\/image-generation\/prod\/final\/siri-llm\/[0-9a-f]+\.(?:png|jpg|webp)(?:\?.*)?$,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.image.js,binary-body-mode=1,timeout=20
-SiriLLM.page = type=http-request,pattern=^https:\/\/oauth2-open\.qianwen\.com(?:\/gateway\/oauth\/banned|\/siri-llm\/(?:manifest\.json)?)(?:\?.*)?$,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.page.js,timeout=15
-SiriLLM.web = type=http-request,pattern=^https:\/\/oauth2-open\.qianwen\.com\/siri-llm\/api\/.*$,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.web.js,requires-body=true,max-size=262144,timeout=60
+SiriLLM.request = type=http-request,pattern=^https:\/\/prod-yabuli\.qianwen\.com\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.request.js?v=1797398001,requires-body=true,max-size=2097152,timeout=90
+SiriLLM.account = type=http-request,pattern=^https:\/\/oauth2-open\.qianwen\.com\/gateway\/oauth2\/me(?:\?.*)?$,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.account.js?v=1797398001,timeout=15
+SiriLLM.image = type=http-request,pattern=^https:\/\/yabuli-sh-prod\.oss-cn-shanghai\.aliyuncs\.com\/yabuli\/image-generation\/prod\/final\/siri-llm\/[0-9a-f]+\.(?:png|jpg|webp)(?:\?.*)?$,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.image.js?v=1797398001,binary-body-mode=1,timeout=20
+SiriLLM.page = type=http-request,pattern=^https:\/\/oauth2-open\.qianwen\.com(?:\/gateway\/oauth\/banned|\/siri-llm\/(?:manifest\.json)?)(?:\?.*)?$,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.page.js?v=1797398001,timeout=15
+SiriLLM.web = type=http-request,pattern=^https:\/\/oauth2-open\.qianwen\.com\/siri-llm\/api\/.*$,script-path=https://raw.githubusercontent.com/leozvc/Script/master/BabyBackup/siri-llm-shadowrocket/dist/SiriLLM.web.js?v=1797398001,requires-body=true,max-size=262144,timeout=60
 
 [MITM]
 hostname = %APPEND% prod-yabuli.qianwen.com, oauth2-open.qianwen.com, yabuli-sh-prod.oss-cn-shanghai.aliyuncs.com

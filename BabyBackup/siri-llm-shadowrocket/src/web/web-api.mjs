@@ -1,4 +1,3 @@
-import { utf8ByteLength } from "../core/bytes.mjs";
 import { apiMetaAllowed, headerOf } from "./web-auth.mjs";
 
 /**
@@ -27,7 +26,7 @@ const bad = m => new ApiError("VALIDATION_ERROR", m);
 const miss = m => new ApiError("NOT_FOUND", m, 404);
 const json = (status, data) => {
 	const body = JSON.stringify(data);
-	return { response: { status, headers: { "Content-Type": "application/json; charset=utf-8", "Content-Length": String(utf8ByteLength(body)), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Siri-Web": "1" }, body } };
+	return { body, response: { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Siri-Web": "1" }, body } };
 };
 const isObj = v => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 
@@ -526,20 +525,29 @@ export function createWebApi(deps) {
 
 	const actionOf = url => {
 		const a = /^https:\/\/[^/?#]+\/siri-llm\/api\/([^?#]*)/.exec(String(url ?? ""))?.[1] ?? "";
-		return /^[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(a) ? a : "";
+		return /^_?[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(a) ? a : "";
 	};
 
 	function handle(request) {
 		const headers = request?.headers ?? {}, method = String(request?.method ?? "GET").toUpperCase();
 		const fail = (status, code, error) => json(status, { ok: false, code, error });
-		if (method === "OPTIONS") return fail(403, "FORBIDDEN", "禁止跨域");
-		if (method !== "POST") return fail(405, "METHOD_NOT_ALLOWED", "只支持 POST");
-		if (!apiMetaAllowed(headers)) return fail(403, "FORBIDDEN", "禁止跨站调用");
 		const action = actionOf(request?.url);
+		if (method === "OPTIONS") return fail(403, "FORBIDDEN", "禁止跨域");
+		const isGetProbe = method === "GET" && action === "_probe/p4";
+		if (method !== "POST" && !isGetProbe) return fail(405, "METHOD_NOT_ALLOWED", "只支持 POST");
+		if (!apiMetaAllowed(headers)) return fail(403, "FORBIDDEN", "禁止跨站调用");
 		const kind = SHORTCUT_ACTIONS.has(action) ? "shortcut" : action === "auth/unlock" ? "unlock" : "session";
 		if (kind === "shortcut" && !auth.checkShortcut(headerOf(headers, "x-shortcut-token"))) return fail(401, "AUTH_REQUIRED", "快捷指令令牌无效");
 		if (kind === "unlock" && !auth.checkUnlock(headerOf(headers, "x-siri-unlock"))) return fail(401, "AUTH_EXPIRED", "解锁已过期");
 		if (kind === "session" && !auth.checkSession(headerOf(headers, "x-siri-token"))) return fail(401, "AUTH_EXPIRED", "会话已过期");
+		if (action.startsWith("_probe/")) {
+			const h = tag => ({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Siri-Web": tag });
+			if (action === "_probe/p1") { const b = '{"ok":true,"p":"p1-topbody"}'; return { body: b, response: { status: 200, headers: h("p1"), body: b } }; }
+			if (action === "_probe/p2") return { status: 200, headers: h("p2"), body: '{"ok":true,"p":"p2-flat"}' };
+			if (action === "_probe/p3") { const b = '{"ok":true,"p":"p3-u8"}'; return { response: { status: 200, headers: h("p3"), body: new Uint8Array(Array.from(b, c => c.charCodeAt(0))) } }; }
+			if (action === "_probe/p4") return { response: { status: 200, headers: h("p4"), body: '{"ok":true,"p":"p4-get"}' } };
+			if (action === "_probe/p5") return { response: { status: 200, headers: h("p5"), body: '{"ok":true,"p":"p5-empty"}' } };
+		}
 		const handler = Object.prototype.hasOwnProperty.call(ACTIONS, action) ? ACTIONS[action] : undefined;
 		if (!handler) return fail(404, "NOT_FOUND", "无此操作");
 		let body = {};

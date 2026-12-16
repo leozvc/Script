@@ -76,6 +76,26 @@ https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/siri-llm
 3. 在模块参数或设置面板里填写模型服务商与密钥；设置面板入口：iOS 设置 → 千问 → 反馈与申诉。
 4. 详细参数、画图、自定义服务商和已知限制见上方「Siri 大模型使用说明」。
 
+## Siri 大模型 (Shadowrocket)
+
+- 模块名称：`Siri 大模型 (Shadowrocket)`
+- 模块说明：基于 `siri-llm` 专为 Shadowrocket（小火箭）重构的多厂商、多模型版本，支持按能力槽位独立路由、预设 Profile、语音触发词快切、自动降级熔断、iOS 快捷指令联动及可选本地/NAS Go 网关
+- 支持工具：Shadowrocket
+- Shadowrocket 模块安装地址：
+
+https://raw.githubusercontent.com/githubdulong/Script/master/BabyBackup/siri-llm-shadowrocket/Siri.LLM.shadowrocket.sgmodule
+
+- 项目目录：[siri-llm-shadowrocket](<https://github.com/githubdulong/Script/tree/master/BabyBackup/siri-llm-shadowrocket>)
+- 项目说明：[siri-llm-shadowrocket README](<https://github.com/githubdulong/Script/blob/master/BabyBackup/siri-llm-shadowrocket/README.md>)
+- 使用说明：[Shadowrocket 版使用说明](<https://github.com/githubdulong/Script/blob/master/BabyBackup/siri-llm-shadowrocket/docs/USAGE.md>)
+- 开发说明：[开发与构建说明](<https://github.com/githubdulong/Script/blob/master/BabyBackup/siri-llm-shadowrocket/docs/DEVELOPMENT.md>)
+
+### Shadowrocket 版使用说明
+
+1. 安装前请先禁用原版 `Siri 大模型` 模块，确认小火箭已开启 HTTPS 解密（MITM）并信任证书。
+2. 在 Shadowrocket → 配置 → 模块 → `+` 中导入上方 `.sgmodule` 地址并启用（脚本会缓存在手机本地，日常无需依赖局域网）。
+3. 进入 iOS 设置 → Apple 智能与 Siri → 千问 → 反馈与申诉，在 Web 控制台添加厂商、拉取/收藏模型并切换预设。
+
 ## 其他说明
 
 - 模块名称、模块描述和 Surge 脚本条目名称已改为四字中文，脚本本身功能未改动。

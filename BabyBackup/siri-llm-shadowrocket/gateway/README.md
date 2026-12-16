@@ -24,7 +24,7 @@
 ## 快速开始（Mac 本地运行）
 
 ```bash
-cd ~/data/siri-llm-shadowrocket/gateway
+cd BabyBackup/siri-llm-shadowrocket/gateway
 
 # 1. 复制示例配置，按需删减不需要的上游
 cp config.example.json config.json
@@ -76,7 +76,7 @@ curl -s http://127.0.0.1:18765/v1/chat/completions \
 ## 交叉编译（部署到 Linux NAS）
 
 ```bash
-cd ~/data/siri-llm-shadowrocket/gateway
+cd BabyBackup/siri-llm-shadowrocket/gateway
 
 # Linux x86_64（常见群晖 / 飞牛 / 懒猫微服 / x86 NAS）
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
@@ -189,7 +189,7 @@ services:
 ## 测试与构建
 
 ```bash
-cd ~/data/siri-llm-shadowrocket/gateway
+cd BabyBackup/siri-llm-shadowrocket/gateway
 go test -v -race ./...
 go vet ./...
 go build ./cmd/siri-gateway

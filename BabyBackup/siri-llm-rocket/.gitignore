@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+gateway/siri-gateway
+gateway/dist/

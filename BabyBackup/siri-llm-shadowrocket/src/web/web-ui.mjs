@@ -23,70 +23,81 @@ const enc=async(o,pw)=>{const sl=crypto.getRandomValues(new Uint8Array(16)),iv=c
 const dec=async(s,pw)=>{const bi=atob(s.slice(15).trim()),b=Uint8Array.from(bi,c=>c.charCodeAt(0)),k=await crypto.subtle.importKey("raw",u8(pw),"PBKDF2",false,["deriveKey"]),ak=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b.slice(0,16),iterations:200000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"]);return JSON.parse(str(await crypto.subtle.decrypt({name:"AES-GCM",iv:b.slice(16,28)},ak,b.slice(28))))};
 const h256=async s=>hx(new Uint8Array(await crypto.subtle.digest("SHA-256",u8(s))));
 const cs=()=>{SH=null;R()},os=f=>{SH=f;R()};
-const prb=el=>Promise.all([["p1",1,'{"x":1}'],["p2",1,'{"x":1}'],["p3",1,'{"x":1}'],["p4",0],["p5",1,""]].map(([k,p,b])=>fetch("/siri-llm/api/_probe/"+k,{method:p?"POST":"GET",headers:{"Content-Type":"application/json","X-Siri-Token":TK},...(p?{body:b}:{})}).then(r=>r.text().then(t=>k+":"+r.status+"/"+t.length+"/"+(r.headers.get("x-siri-web")||"-")+":"+t.slice(0,10)),()=>k+":E"))).then(a=>el.textContent=a.join("\\n"));
-const ld=()=>A("bootstrap").then(d=>{S=d;R()}).catch(e=>{const r=$("app"),d=E("p",{c:"S MN",x:"..."});r.textContent="";r.appendChild(E("div",{c:"W"},cd(E("strong",{x:"无法加载"}),E("p",{c:"ER",x:(e&&(e.error||e.message))||String(e)||"请重开"}),d,bt("重试",ld," s"))));prb(d)});
+const erM=e=>(e&&(e.error||e.message))||String(e||"失败");
+const ld=()=>A("bootstrap").then(d=>{S=d;R()}).catch(e=>{const r=$("app");r.textContent="";r.appendChild(E("div",{c:"W"},cd(E("strong",{x:"无法加载"}),E("p",{c:"ER",x:erM(e)}),bt("重试",ld," s"))))});
 const ulk=()=>{let pw="",er="";const dw=()=>{const r=$("app");r.textContent="";r.appendChild(E("div",{c:"W"},cd(E("strong",{x:"输入 PIN"}),E("input",{c:"F",type:"password",inputmode:"numeric",maxlength:"6",placeholder:"4-6位数字",v:pw,oninput:e=>pw=e.target.value}),er&&E("p",{c:"ER",x:er}),bt("解锁",()=>A("auth/unlock",{pin:pw},{u:1}).then(d=>{TK=d.token;UK="";ld()}).catch(e=>{er=e.error||"PIN不对";dw()})," p"))))};dw()};
 const tgts=()=>{const a=[],ps=S?.settings?.providers||{};for(const id of Object.keys(ps)){const p=ps[id];if(!p||p.enabled===false)continue;(p.models||[]).forEach(m=>a.push({pid:id,pn:p.name||id,mid:m.id,lb:m.label||m.id}))}return a};
 const vH=()=>{
-  const sm=S.summary||{},nf=sm.summary||{},sl=nf.slots||{},pf=S.settings?.profiles||{},aid=S.active?.activeProfileId,ts=tgts();
-  return E("div",null,
-    HT&&E("div",{c:"WN R J"},E("span",{x:"分享→添加到主屏幕"}),bt("关",()=>{HT=0;R()}," s")),
-    cd(E("div",{c:"R J"},E("div",null,E("strong",{x:(nf.activeProfile?.name||aid||"未选")+(nf.tuned?"(已微调)":"")}),E("div",{c:"S",x:sm.text||"请先加厂商"})),
-      bt("测速",()=>{const c=sl.chat;if(!c)return tt("无对话模型");S._p="测速中…";R();A("providers/test",{providerId:c.providerId,modelId:c.modelId}).then(r=>{S._p=r.ok?("✓ "+r.latencyMs+"ms · "+r.resolvedModel):("✕ "+(r.error||"失败"));R()}).catch(e=>{S._p="✕ "+e.error;R()})}," s")),
-      S._p&&E("div",{c:"S",style:"margin-top:5px",x:S._p}),
-      nf.tuned&&E("div",{c:"R",style:"margin-top:8px"},
-        bt("存预设",()=>{const n=prompt("预设名");if(n)A("profiles/upsert",{fromActiveOverrides:true,name:n}).then(()=>{tt("已存");ld()}).catch(e=>tt(e.error))}," s p"),
-        bt("恢复",()=>A("active/profile",{profileId:aid}).then(()=>{tt("已恢复");ld()})," s"))
-    ),
-    hd("预设"),E("div",{c:"P"},Object.keys(pf).map(id=>E("button",{c:"K"+(id===aid?" on":""),x:pf[id].name||id,onclick:()=>A("active/profile",{profileId:id}).then(d=>{S.active=d.active;S.summary=d.summary;tt("已切换");R()}).catch(e=>tt(e.error))}))),
-    hd("常用模型"),ts.length?E("div",{c:"G"},ts.slice(0,12).map(t=>E("button",{c:"M"+(sl.chat?.providerId===t.pid&&sl.chat?.modelId===t.mid?" on":""),onclick:()=>A("active/slot",{slot:"chat",providerId:t.pid,modelId:t.mid}).then(d=>{S.active=d.active;S.summary=d.summary;tt("已切 "+t.lb);R()}).catch(e=>tt(e.error))},E("div",{x:"★ "+t.lb}),E("div",{c:"S",x:t.pn})))):cd(E("div",{c:"S",x:"请去厂商页收藏模型"})),
-    hd("槽位"),cd(SL.map(([k,l])=>{const c=sl[k];return rw(E("div",null,E("strong",{x:l}),E("div",{c:"S",x:k})),bt(c?(c.providerName+"/"+c.modelId):"默认 ▾",()=>os(()=>E("div",null,
-      E("div",{c:"R J"},E("strong",{x:l}),bt("关",cs," s")),
-      rw(E("span",{x:"恢复预设"}),bt("恢复",()=>A("active/slot",{slot:k,clear:true}).then(d=>{S.active=d.active;S.summary=d.summary;cs()})," s")),
-      ts.map(t=>rw(E("div",null,E("div",{x:t.lb}),E("div",{c:"S",x:t.pn+"·"+t.mid})),bt("选",()=>A("active/slot",{slot:k,providerId:t.pid,modelId:t.mid}).then(d=>{S.active=d.active;S.summary=d.summary;cs();tt(d.warnings?.[0]||"已指派")}).catch(e=>tt(e.error))," s p")))
-    ))," s"))}))
-  );
+const sm=S.summary||{},nf=sm.summary||{},sl=nf.slots||{},pf=S.settings?.profiles||{},aid=S.active?.activeProfileId,ts=tgts();
+return E("div",null,
+HT&&E("div",{c:"WN R J"},E("span",{x:"分享→添加到主屏幕"}),bt("关",()=>{HT=0;R()}," s")),
+cd(E("div",{c:"R J"},E("div",null,E("strong",{x:(nf.activeProfile?.name||aid||"未选")+(nf.tuned?"(已微调)":"")}),E("div",{c:"S",x:sm.text||"请先加厂商"})),
+bt("测速",()=>{const c=sl.chat;if(!c)return tt("无对话模型");S._p="测速中…";R();A("providers/test",{providerId:c.providerId,modelId:c.modelId}).then(r=>{S._p=r.ok?("✓ "+r.latencyMs+"ms · "+r.resolvedModel):("✕ "+(r.error||"失败"));R()}).catch(e=>{S._p="✕ "+erM(e);R()})}," s")),
+S._p&&E("div",{c:"S",style:"margin-top:5px",x:S._p}),
+nf.tuned&&E("div",{c:"R",style:"margin-top:8px"},
+bt("存预设",()=>{const n=prompt("预设名");if(n)A("profiles/upsert",{fromActiveOverrides:true,name:n}).then(()=>{tt("已存");ld()}).catch(e=>tt(erM(e)))}," s p"),
+aid&&pf[aid]&&bt("恢复",()=>A("active/profile",{profileId:aid}).then(()=>{tt("已恢复");ld()})," s"))
+),
+hd("预设"),E("div",{c:"P"},Object.keys(pf).map(id=>E("button",{c:"K"+(id===aid?" on":""),x:pf[id].name||id,onclick:()=>A("active/profile",{profileId:id}).then(d=>{S.active=d.active;S.summary=d.summary;tt("已切换");R()}).catch(e=>tt(erM(e)))}))),
+hd("常用模型"),ts.length?E("div",{c:"G"},ts.slice(0,12).map(t=>E("button",{c:"M"+(sl.chat?.providerId===t.pid&&sl.chat?.modelId===t.mid?" on":""),onclick:()=>A("active/slot",{slot:"chat",providerId:t.pid,modelId:t.mid}).then(d=>{S.active=d.active;S.summary=d.summary;tt("已切 "+t.lb);R()}).catch(e=>tt(erM(e)))},E("div",{x:"★ "+t.lb}),E("div",{c:"S",x:t.pn})))):cd(E("div",{c:"R J"},E("span",{c:"S",x:"去厂商页加模型"}),bt("添加",()=>{TB="p";R()}," s p"))),
+hd("槽位"),cd(SL.map(([k,l])=>{const c=sl[k];return rw(E("div",null,E("strong",{x:l}),E("div",{c:"S",x:k})),bt(c?(c.providerName+"/"+c.modelId):"默认 ▾",()=>os(()=>E("div",null,
+E("div",{c:"R J"},E("strong",{x:l}),bt("关",cs," s")),
+rw(E("span",{x:"恢复预设"}),bt("恢复",()=>A("active/slot",{slot:k,clear:true}).then(d=>{S.active=d.active;S.summary=d.summary;cs()})," s")),
+ts.map(t=>rw(E("div",null,E("div",{x:t.lb}),E("div",{c:"S",x:t.pn+"·"+t.mid})),bt("选",()=>A("active/slot",{slot:k,providerId:t.pid,modelId:t.mid}).then(d=>{S.active=d.active;S.summary=d.summary;cs();tt(d.warnings?.[0]||"已指派")}).catch(e=>tt(erM(e)))," s p")))
+))," s"))}))
+);
 };
 const vP=()=>{
-  const ps=S.settings?.providers||{},ks=Object.keys(ps);
-  return E("div",null,
-    E("div",{c:"R J",style:"margin-bottom:8px"},E("strong",{x:"厂商("+ks.length+")"}),bt("+ 添加",()=>os(()=>E("div",null,
-      E("div",{c:"R J"},E("strong",{x:"选模板"}),bt("关",cs," s")),
-      E("button",{c:"T",style:"width:100%;margin:6px 0",x:"自定义 OpenAI",onclick:()=>edP({name:"",protocol:"openai-chat",baseURL:"https://",authType:"bearer",models:[]})}),
-      (S.templates||[]).map(t=>rw(E("div",null,E("strong",{x:t.name||t.id}),E("div",{c:"S",x:t.protocol+"·"+(t.baseURL||"")})),bt("用",()=>edP({name:t.name||"",presetId:t.id,protocol:t.protocol||"openai-chat",baseURL:t.baseURL||"",authType:t.authType||"bearer",models:(t.defaultModels||t.models||[]).slice(0,5)})," s p")))
-    ))," s p")),
-    ks.map(id=>{const p=ps[id];return E("div",{c:"C R J"},E("div",null,E("strong",{x:p.name||id}),E("div",{c:"S",x:p.protocol+"·"+(p.hasKey?p.keyHint||"已填":"无Key")+"·"+(p.models?.length||0)+"模型"})),bt("编辑",()=>edP(p)," s"))})
-  );
+const ps=S.settings?.providers||{},ks=Object.keys(ps);
+return E("div",null,
+E("div",{c:"R J",style:"margin-bottom:8px"},E("strong",{x:"厂商("+ks.length+")"}),bt("+ 添加",()=>os(()=>E("div",null,
+E("div",{c:"R J"},E("strong",{x:"选模板"}),bt("关",cs," s")),
+E("button",{c:"T",style:"width:100%;margin:6px 0",x:"自定义 OpenAI",onclick:()=>edP({name:"",protocol:"openai-chat",baseURL:"https://",authType:"bearer",models:[]})}),
+(S.templates||[]).map(t=>rw(E("div",null,E("strong",{x:t.name||t.id}),E("div",{c:"S",x:t.protocol+"·"+(t.baseURL||"")})),bt("用",()=>edP({name:t.name||"",presetId:t.id,protocol:t.protocol||"openai-chat",baseURL:t.baseURL||"",authType:t.authType||"bearer",models:(t.defaultModels||t.models||[]).slice(0,5)})," s p")))
+))," s p")),
+ks.map(id=>{const p=ps[id];return E("div",{c:"C R J"},E("div",null,E("strong",{x:p.name||id}),E("div",{c:"S",x:p.protocol+"·"+(p.hasKey?p.keyHint||"已填":"无Key")+"·"+(p.models?.length||0)+"模型"})),bt("编辑",()=>edP(p)," s"))})
+);
 };
 const edP=o=>{
-  const d={id:o.id,name:o.name||"",presetId:o.presetId,protocol:o.protocol||"openai-chat",baseURL:o.baseURL||"",authType:o.authType||"bearer",apiKey:"",clearApiKey:false,models:(o.models||[]).slice()};
-  let po=og(o.baseURL),pa=o.authType||"",out="",ml=null,q="",er="",nm="";
-  os(()=>{
-    const ch=Boolean(o.id&&o.hasKey&&(og(d.baseURL)!==po||d.authType!==pa));
-    return E("div",null,
-      E("div",{c:"R J"},E("strong",{x:o.id?"编辑厂商":"新增厂商"}),bt("关",cs," s")),
-      E("input",{c:"F",placeholder:"名称",v:d.name,oninput:e=>d.name=e.target.value}),
-      E("select",{onchange:e=>{d.protocol=e.target.value;R()}},PR.map(x=>E("option",{v:x,s:x===d.protocol,x}))),
-      E("input",{c:"F",placeholder:"Base URL",v:d.baseURL,oninput:e=>{d.baseURL=e.target.value;R()}}),
-      E("select",{onchange:e=>{d.authType=e.target.value;R()}},AU.map(x=>E("option",{v:x,s:x===d.authType,x:x+(x==="query-key"?"(不荐)":"")}))),
-      ch&&E("div",{c:"WN",x:"地址或鉴权已变，须重填密钥"}),
-      E("input",{c:"F",type:"password",v:d.apiKey,placeholder:ch?"必填新密钥":(o.hasKey?"已存("+o.keyHint+")留空不改":"API Key(只写不回显)"),oninput:e=>{d.apiKey=e.target.value;d.clearApiKey=false}}),
-      o.hasKey&&bt(d.clearApiKey?"将清除":"清密钥",()=>{d.clearApiKey=!d.clearApiKey;d.apiKey="";R()}," s d"),
-      E("div",{c:"R",style:"margin-top:6px"},E("input",{c:"F",style:"flex:1;margin:0",placeholder:"模型ID",v:nm,oninput:e=>nm=e.target.value}),bt("+",()=>{const s=nm.trim();if(s&&!d.models.some(m=>m.id===s))d.models.push({id:s,label:s,capabilities:{},params:{}});nm="";R()}," s")),
-      E("div",{c:"P",style:"margin:6px 0"},d.models.map(m=>E("button",{c:"K",x:m.id+" ✕",onclick:()=>{d.models=d.models.filter(x=>x.id!==m.id);R()}}))),
-      E("div",{c:"R"},
-        bt("拉模型",()=>{er="";out="拉取中…";R();A("providers/models",{providerId:d.id,draft:d}).then(r=>{ml=r;out="共"+(r.chat.length+r.image.length+r.other.length)+"个";R()}).catch(e=>{er=e.error;out="";R()})}," s"),
-        bt("测速",()=>{er="";out="测速中…";R();A("providers/test",{providerId:d.id,draft:d,modelId:d.models[0]?.id}).then(r=>{out=r.ok?("✓ "+r.latencyMs+"ms · "+r.resolvedModel+"\\n"+r.reply):("✕ "+r.error);R()}).catch(e=>{er=e.error;out="";R()})}," s")
-      ),
-      out&&E("div",{c:"C S MN",style:"margin-top:6px;white-space:pre-wrap",x:out}),
-      ml&&cd(E("input",{c:"F",placeholder:"搜模型",v:q,oninput:e=>{q=e.target.value;R()}}),ml.chat.concat(ml.image).filter(id=>!q||id.toLowerCase().includes(q.toLowerCase())).slice(0,25).map(id=>{const hs=d.models.some(m=>m.id===id);return rw(E("span",{c:"MN",x:id}),bt(hs?"★":"☆",()=>{d.models=hs?d.models.filter(m=>m.id!==id):[...d.models,{id,label:id,capabilities:{},params:{}}];R()},hs?" s p":" s"))})),
-      er&&E("p",{c:"ER",x:er}),
-      E("div",{c:"R J",style:"margin-top:10px"},
-        o.id?bt("删",()=>{if(confirm("删除？"))A("providers/delete",{providerId:o.id}).then(()=>{cs();tt("已删");ld()}).catch(e=>{er=e.error;R()})}," d"):E("span"),
-        bt("保存",()=>{er="";const p={id:d.id,name:d.name.trim(),presetId:d.presetId,protocol:d.protocol,baseURL:d.baseURL.trim(),authType:d.authType,models:d.models};if(d.apiKey)p.apiKey=d.apiKey;else if(d.clearApiKey)p.clearApiKey=true;A("providers/upsert",{provider:p}).then(()=>{cs();tt("已存");ld()}).catch(e=>{er=e.error;R()})}," p")
-      )
-    );
-  });
+const nm0=m=>typeof m==="string"?{id:m,label:m,capabilities:{},params:{}}:(m&&m.id?m:null);
+const d={id:o.id,name:o.name||"",presetId:o.presetId,protocol:o.protocol||"openai-chat",baseURL:o.baseURL||"",authType:o.authType||"bearer",apiKey:"",clearApiKey:false,models:(o.models||[]).map(nm0).filter(Boolean)};
+let po=og(o.baseURL),pa=o.authType||"",out="",ml=null,q="",er="",nm="";
+const addM=()=>{const s=nm.trim();if(s&&!d.models.some(m=>m.id===s))d.models.push({id:s,label:s,capabilities:{},params:{}});nm=""};
+os(()=>{
+const ch=Boolean(o.id&&o.hasKey&&(og(d.baseURL)!==po||d.authType!==pa));
+const mlBox=E("div");
+const rml=()=>{
+mlBox.textContent="";if(!ml)return;
+const all=q||!(ml.chat.length+ml.image.length)?ml.chat.concat(ml.image,ml.other):ml.chat.concat(ml.image);
+const ls=all.filter(id=>!q||id.toLowerCase().includes(q.toLowerCase())).slice(0,30);
+ls.forEach(id=>{const hs=d.models.some(m=>m.id===id);mlBox.appendChild(rw(E("span",{c:"MN",x:id}),bt(hs?"★":"☆",()=>{d.models=hs?d.models.filter(m=>m.id!==id):[...d.models,{id,label:id,capabilities:{},params:{}}];R()},hs?" s p":" s")))});
+if(!ls.length)mlBox.appendChild(E("div",{c:"S",x:"无匹配"}));
+};
+rml();
+return E("div",null,
+E("div",{c:"R J"},E("strong",{x:o.id?"编辑厂商":"新增厂商"}),bt("关",cs," s")),
+E("input",{c:"F",placeholder:"名称",v:d.name,oninput:e=>d.name=e.target.value}),
+E("select",{onchange:e=>{d.protocol=e.target.value;R()}},PR.map(x=>E("option",{v:x,s:x===d.protocol,x}))),
+E("input",{c:"F",placeholder:"Base URL",v:d.baseURL,oninput:e=>{d.baseURL=e.target.value;if(o.id&&o.hasKey&&Boolean(og(d.baseURL)!==po||d.authType!==pa)!==ch)R()}}),
+E("select",{onchange:e=>{d.authType=e.target.value;R()}},AU.map(x=>E("option",{v:x,s:x===d.authType,x:x+(x==="query-key"?"(不荐)":"")}))),
+ch&&E("div",{c:"WN",x:"地址或鉴权已变，须重填密钥"}),
+E("input",{c:"F",type:"password",v:d.apiKey,placeholder:ch?"必填新密钥":(o.hasKey?"已存("+o.keyHint+")留空不改":"API Key(只写不回显)"),oninput:e=>{d.apiKey=e.target.value;d.clearApiKey=false}}),
+o.hasKey&&bt(d.clearApiKey?"将清除":"清密钥",()=>{d.clearApiKey=!d.clearApiKey;d.apiKey="";R()}," s d"),
+E("div",{c:"R",style:"margin-top:6px"},E("input",{c:"F",style:"flex:1;margin:0",placeholder:"模型ID",v:nm,oninput:e=>nm=e.target.value,onkeydown:e=>{if(e.key==="Enter"){e.preventDefault();addM();R()}}}),bt("+",()=>{addM();R()}," s")),
+E("div",{c:"P",style:"margin:6px 0"},d.models.map(m=>E("button",{c:"K",x:m.id+" ✕",onclick:()=>{d.models=d.models.filter(x=>x.id!==m.id);R()}}))),
+E("div",{c:"R"},
+bt("拉模型",()=>{er="";out="拉取中…";R();A("providers/models",{providerId:d.id,draft:d}).then(r=>{ml=r;out="共"+(r.chat.length+r.image.length+r.other.length)+"个";R()}).catch(e=>{er=erM(e);out="";R()})}," s"),
+bt("测速",()=>{addM();er="";out="测速中…";R();A("providers/test",{providerId:d.id,draft:d,modelId:d.models[0]?.id}).then(r=>{out=r.ok?("✓ "+r.latencyMs+"ms · "+r.resolvedModel+"\\n"+r.reply):("✕ "+r.error);R()}).catch(e=>{er=erM(e);out="";R()})}," s")
+),
+out&&E("div",{c:"C S MN",style:"margin-top:6px;white-space:pre-wrap",x:out}),
+ml&&cd(E("input",{c:"F",placeholder:"搜模型",v:q,oninput:e=>{q=e.target.value;rml()}}),mlBox),
+er&&E("p",{c:"ER",x:er}),
+E("div",{c:"R J",style:"margin-top:10px"},
+o.id?bt("删",()=>{if(confirm("删除？"))A("providers/delete",{providerId:o.id}).then(()=>{cs();tt("已删");ld()}).catch(e=>{er=erM(e);R()})}," d"):E("span"),
+bt("保存",()=>{addM();er="";const p={id:d.id,name:d.name.trim(),presetId:d.presetId,protocol:d.protocol,baseURL:d.baseURL.trim(),authType:d.authType,models:d.models};if(d.apiKey)p.apiKey=d.apiKey;else if(d.clearApiKey)p.clearApiKey=true;A("providers/upsert",{provider:p}).then(()=>{cs();tt("已存");ld()}).catch(e=>{er=erM(e);R()})}," p")
+)
+);
+});
 };
 const vL=()=>{
   const st=S.settings||{},gl=st.global||{},rt=st.routing||{},pr=st.prompts||{},tg={...(st.toggles||{}),...(S.active?.toggles||{})};

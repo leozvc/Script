@@ -398,7 +398,7 @@ export function getEffectiveConfig(settings = loadSettings(), active = loadActiv
 	let tuned = false;
 	for (const slot of SLOTS) {
 		const b = profile?.slots?.[slot] ?? null;
-		const ov = pid === active.activeProfileId ? active.overrides?.[slot] : null;
+		const ov = !active.activeProfileId || pid === active.activeProfileId ? active.overrides?.[slot] : null;
 		const ovT = ov && resolveTarget(settings, ov);
 		if (ovT) tuned = true;
 		const primary = ovT ?? (b && resolveTarget(settings, b));

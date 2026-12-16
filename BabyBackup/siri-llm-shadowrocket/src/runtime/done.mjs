@@ -20,10 +20,9 @@ export function complete(payload = {}) {
 	const done = globalThis.$done;
 	if (typeof done === "function") {
 		try {
-			done(payload ?? {});
-		} catch {
-			// $done 本身出错时没有别的补救手段，保持静默
-		}
+			const b = payload?.response?.body;
+			done(b !== undefined && payload.body === undefined ? { body: b, ...payload } : (payload ?? {}));
+		} catch {}
 	}
 	return true;
 }
@@ -58,7 +57,7 @@ export function mergeHeaders(base, extra) {
  * @param {string|Uint8Array} body 响应体
  * @returns {{response:{status:number,headers:Record<string,string>,body:string|Uint8Array}}} payload
  */
-export const respond = (status, headers, body) => ({ response: { status, headers, body } });
+export const respond = (status, headers, body) => ({ body, response: { status, headers, body } });
 
 /**
  * JSON 响应。

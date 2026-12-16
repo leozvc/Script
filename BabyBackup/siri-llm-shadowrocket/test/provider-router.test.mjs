@@ -464,6 +464,16 @@ describe("router: 触发词五重防误触发、5 能力槽位、Active 覆写�
 		const eff3 = getEffectiveConfig(s, loadActive());
 		assert.equal(eff3.tuned, false);
 		assert.equal(eff3.slots.chat.provider.id, "gemini");
+
+		// 尚无任何 profile（全新安装）时，active.overrides 仍须生效
+		const fresh = createDefaultSettings();
+		fresh.providers.ds = s.providers.ds;
+		saveSettings(fresh);
+		patchActive({ activeProfileId: "", overrides: { chat: { providerId: "ds", modelId: "deepseek-chat" } } }, "web");
+		const effFresh = getEffectiveConfig(loadSettings(), loadActive());
+		assert.equal(effFresh.tuned, true);
+		assert.equal(effFresh.slots.chat.provider.id, "ds");
+		assert.equal(effFresh.slots.chat.model.id, "deepseek-chat");
 	});
 
 	it("3 跳降级（429→502→成功）+ 401 跨厂商降级 + 去工具自愈 + 熔断器冷却排序", async () => {

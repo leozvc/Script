@@ -127,7 +127,7 @@ export function createWebApi(deps) {
 		const prev = providerId ? s.providers?.[providerId] : undefined;
 		if (providerId && !isObj(prev)) throw miss("无此厂商");
 		if (!prev && !isObj(draft)) throw bad("缺少参数");
-		const fields = draft === undefined ? {} : pickProvider(draft);
+		const fields = draft === undefined ? {} : pickProvider(draft.name === "" ? { ...draft, name: undefined } : draft);
 		const newKey = cleanKey(draft?.apiKey);
 		const merged = { ...(prev ?? {}), ...fields };
 		if (prev?.apiKey && !newKey && keyScopeChanged(prev, merged)) throw bad("修改地址或鉴权方式后须重填密钥");
@@ -249,7 +249,13 @@ export function createWebApi(deps) {
 			if (newKey) next.apiKey = newKey;
 			else if (raw.clearApiKey === true) next.clearApiKey = true;
 			assertTransport(next);
-			const view = pub(save({ ...s, providers: { ...s.providers, [id]: next } }));
+			const saved = save({ ...s, providers: { ...s.providers, [id]: next } });
+			const sp = saved.providers?.[id];
+			if (sp && sp.enabled !== false && sp.models?.length > 0 && !describeActive(saved, config.loadActive()).summary?.slots?.chat) {
+				const ov = { ...(config.loadActive()?.overrides ?? {}), chat: { providerId: id, modelId: sp.models[0].id } };
+				patchActive({ overrides: ov }, "web");
+			}
+			const view = pub(saved);
 			return { provider: view.providers?.[id], providers: view.providers };
 		},
 		"providers/delete": ({ providerId }) => {
@@ -339,7 +345,7 @@ export function createWebApi(deps) {
 				if (fb.length > 2) throw bad("最多 2 个备选");
 				for (const i of fb) assertTarget(s, i?.providerId, i?.modelId);
 			}
-			const saved = save({ ...s, profiles: { ...s.profiles, [id]: next } });
+			const saved = save({ ...s, defaultProfileId: s.defaultProfileId || id, profiles: { ...s.profiles, [id]: next } });
 			if (fromActiveOverrides === true) patchActive({ activeProfileId: id, overrides: {} }, "web");
 			return { profile: saved.profiles?.[id] ?? next, profiles: saved.profiles };
 		},
@@ -525,7 +531,7 @@ export function createWebApi(deps) {
 
 	const actionOf = url => {
 		const a = /^https:\/\/[^/?#]+\/siri-llm\/api\/([^?#]*)/.exec(String(url ?? ""))?.[1] ?? "";
-		return /^_?[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(a) ? a : "";
+		return /^[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(a) ? a : "";
 	};
 
 	function handle(request) {
@@ -533,21 +539,12 @@ export function createWebApi(deps) {
 		const fail = (status, code, error) => json(status, { ok: false, code, error });
 		const action = actionOf(request?.url);
 		if (method === "OPTIONS") return fail(403, "FORBIDDEN", "禁止跨域");
-		const isGetProbe = method === "GET" && action === "_probe/p4";
-		if (method !== "POST" && !isGetProbe) return fail(405, "METHOD_NOT_ALLOWED", "只支持 POST");
+		if (method !== "POST") return fail(405, "METHOD_NOT_ALLOWED", "只支持 POST");
 		if (!apiMetaAllowed(headers)) return fail(403, "FORBIDDEN", "禁止跨站调用");
 		const kind = SHORTCUT_ACTIONS.has(action) ? "shortcut" : action === "auth/unlock" ? "unlock" : "session";
 		if (kind === "shortcut" && !auth.checkShortcut(headerOf(headers, "x-shortcut-token"))) return fail(401, "AUTH_REQUIRED", "快捷指令令牌无效");
 		if (kind === "unlock" && !auth.checkUnlock(headerOf(headers, "x-siri-unlock"))) return fail(401, "AUTH_EXPIRED", "解锁已过期");
 		if (kind === "session" && !auth.checkSession(headerOf(headers, "x-siri-token"))) return fail(401, "AUTH_EXPIRED", "会话已过期");
-		if (action.startsWith("_probe/")) {
-			const h = tag => ({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Siri-Web": tag });
-			if (action === "_probe/p1") { const b = '{"ok":true,"p":"p1-topbody"}'; return { body: b, response: { status: 200, headers: h("p1"), body: b } }; }
-			if (action === "_probe/p2") return { status: 200, headers: h("p2"), body: '{"ok":true,"p":"p2-flat"}' };
-			if (action === "_probe/p3") { const b = '{"ok":true,"p":"p3-u8"}'; return { response: { status: 200, headers: h("p3"), body: new Uint8Array(Array.from(b, c => c.charCodeAt(0))) } }; }
-			if (action === "_probe/p4") return { response: { status: 200, headers: h("p4"), body: '{"ok":true,"p":"p4-get"}' } };
-			if (action === "_probe/p5") return { response: { status: 200, headers: h("p5"), body: '{"ok":true,"p":"p5-empty"}' } };
-		}
 		const handler = Object.prototype.hasOwnProperty.call(ACTIONS, action) ? ACTIONS[action] : undefined;
 		if (!handler) return fail(404, "NOT_FOUND", "无此操作");
 		let body = {};

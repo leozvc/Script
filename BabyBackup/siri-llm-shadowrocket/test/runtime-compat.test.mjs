@@ -129,11 +129,17 @@ describe("done / notify / log 适配层", () => {
 		_resetDoneGuard();
 		try {
 			const htmlRes = respondHtml(200, "<h1>ok</h1>", { "Content-Security-Policy": "default-src 'none'" });
+			assert.equal(htmlRes.body, "<h1>ok</h1>");
 			assert.equal(htmlRes.response.headers["Content-Security-Policy"], "default-src 'none'");
 			assert.equal(htmlRes.response.headers["Cache-Control"], "no-store");
 			assert.equal(complete(htmlRes), true);
 			assert.equal(complete(respondJson(500, { err: 1 })), false);
 			assert.equal(h.doneCalls.length, 1);
+
+			_resetDoneGuard();
+			complete({ response: { status: 200, headers: {}, body: "sse-body" } });
+			assert.equal(h.doneCalls[1].body, "sse-body");
+			assert.equal(h.doneCalls[1].response.body, "sse-body");
 
 			const redir = respondRedirect("https://oauth2-open.qianwen.com/siri-llm/?c=abc");
 			assert.equal(redir.response.status, 302);

@@ -536,3 +536,21 @@ test("P1 bootstrap 首次打开控制台时触发 migrateV1ToV2IfNeeded(true) �
 	assert.equal(res.status, 200);
 	assert.deepEqual(calls.migratePersist, [true]);
 });
+
+test("新增厂商：未填名称可先拉取模型，首次保存含模型厂商自动激活 chat 槽位", async () => {
+	const { auth, storage, postApi } = makeHarness();
+	const token = auth.issueSession();
+	// 1. draft.name 为空串也能拉取模型
+	const m = await postApi("providers/models", { draft: { name: "", protocol: "openai-chat", baseURL: "https://api.openai.com/v1", authType: "bearer", apiKey: "sk-draft-1234567890" } }, { "x-siri-token": token });
+	assert.equal(m.status, 200);
+	assert.ok(m.json.data.chat.includes("claude-sonnet-4-5"));
+
+	// 2. 清空预设/槽位模拟全新安装，保存带模型厂商后自动绑定 chat
+	storage.setItem(KEYS.SETTINGS, { schemaVersion: 2, defaultProfileId: "", providers: {}, profiles: {}, toggles: { chat: true, compose: true, vision: true, account: true }, prompts: { chat: "", compose: "", vision: "" }, global: { timeoutSec: 45 } });
+	storage.setItem(KEYS.ACTIVE, { v: 1, activeProfileId: "", overrides: {}, toggles: null, updatedAt: 0, by: "" });
+	const saved = await postApi("providers/upsert", { provider: { name: "Demo", protocol: "openai-chat", baseURL: "https://api.openai.com/v1", authType: "bearer", apiKey: "sk-demo-1234567890", models: [{ id: "gpt-4o", label: "gpt-4o", capabilities: {}, params: {} }] } }, { "x-siri-token": token });
+	assert.equal(saved.status, 200);
+	const active = storage.getItem(KEYS.ACTIVE);
+	assert.equal(active.overrides.chat.providerId, saved.json.data.provider.id);
+	assert.equal(active.overrides.chat.modelId, "gpt-4o");
+});

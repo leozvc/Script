@@ -54,10 +54,10 @@ export function renderShadowrocket({ version, date, scriptBase = "", cacheBust =
 		const parts = [
 			"type=http-request",
 			`pattern=${hook.pattern}`,
-			...(hook.requiresBody ? ["requires-body=1", `max-size=${hook.maxSize}`] : []),
+			`script-path=${at(hook.name)}`,
+			...(hook.requiresBody ? ["requires-body=true", `max-size=${hook.maxSize}`] : []),
 			...(hook.binaryBodyMode ? ["binary-body-mode=1"] : []),
 			`timeout=${hook.timeout}`,
-			`script-path=${at(hook.name)}`,
 		];
 		return `SiriLLM.${hook.name} = ${parts.join(",")}`;
 	});

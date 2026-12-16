@@ -1,3 +1,4 @@
+import { utf8ByteLength } from "../core/bytes.mjs";
 import { apiMetaAllowed, headerOf } from "./web-auth.mjs";
 
 /**
@@ -24,7 +25,10 @@ export class ApiError extends Error {
 }
 const bad = m => new ApiError("VALIDATION_ERROR", m);
 const miss = m => new ApiError("NOT_FOUND", m, 404);
-const json = (status, data) => ({ response: { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }, body: JSON.stringify(data) } });
+const json = (status, data) => {
+	const body = JSON.stringify(data);
+	return { response: { status, headers: { "Content-Type": "application/json; charset=utf-8", "Content-Length": String(utf8ByteLength(body)), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Siri-Web": "1" }, body } };
+};
 const isObj = v => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 
 export function originOf(url) {
@@ -525,7 +529,7 @@ export function createWebApi(deps) {
 		return /^[a-z0-9-]+(?:\/[a-z0-9-]+)?$/.test(a) ? a : "";
 	};
 
-	async function handle(request) {
+	function handle(request) {
 		const headers = request?.headers ?? {}, method = String(request?.method ?? "GET").toUpperCase();
 		const fail = (status, code, error) => json(status, { ok: false, code, error });
 		if (method === "OPTIONS") return fail(403, "FORBIDDEN", "禁止跨域");
@@ -550,12 +554,17 @@ export function createWebApi(deps) {
 			if (!isObj(body)) return fail(400, "VALIDATION_ERROR", "格式错");
 		}
 		if (kind !== "shortcut" && body._e) auth.mixEntropy(body._e);
-		try {
-			return json(200, { ok: true, data: await handler(body), ts: now() });
-		} catch (e) {
+		const onErr = e => {
 			if (e instanceof ApiError) return fail(e.status, e.code, e.message);
 			deps.log?.error?.(`api ${action}: ${redact(e?.message ?? e)}`);
 			return fail(500, "INTERNAL", redact(e?.message ?? e));
+		};
+		try {
+			const res = handler(body);
+			if (res && typeof res.then === "function") return res.then(d => json(200, { ok: true, data: d, ts: now() }), onErr);
+			return json(200, { ok: true, data: res, ts: now() });
+		} catch (e) {
+			return onErr(e);
 		}
 	}
 
